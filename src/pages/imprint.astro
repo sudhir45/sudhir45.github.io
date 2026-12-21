@@ -69,7 +69,10 @@ const analyticsEnabled = Boolean(import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim(
 					}
 					<p>A few settings live in your browser's storage. They never leave your device.</p>
 					<ul>
-						<li><code>theme</code> · Dawn, Dusk or Night appearance</li>
+						<li>
+							<code>theme</code> · Your choice of Dawn, Dusk or Night overrides the local clock for three
+							hours. The site uses your device time without requesting your location.
+						</li>
 						<li><code>motion</code> · the motion level chosen in the footer</li>
 						<li>
 							<code>cyberdle:v1:*</code> · Cyberdle progress, statistics, and the random offset that picks
