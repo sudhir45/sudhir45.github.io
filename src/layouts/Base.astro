@@ -40,7 +40,8 @@ const authorSameAs = SOCIALS.filter((s) => s.url.startsWith('http')).map((s) => 
 
 const siteUrl = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://sudhir.is-a.dev';
 const canonicalUrl = `${siteUrl}${Astro.url.pathname}`;
-const baseOgImage = image ?? '/images/sudhir-social-card-v2.png';
+const page = Astro.url.pathname.replace(/^\/|\/$/g, '');
+const baseOgImage = image ?? `/og/site/${noindex || !page ? 'home' : page}.png`;
 const ogImageUrl = baseOgImage.startsWith('http') ? baseOgImage : `${siteUrl}${baseOgImage}`;
 ---
 
@@ -92,6 +93,7 @@ const ogImageUrl = baseOgImage.startsWith('http') ? baseOgImage : `${siteUrl}${b
 		{article && <meta property="article:author" content={AppConfig.author} />}
 		{article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
 		{ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+		{ogImageUrl && <meta property="og:image:type" content="image/png" />}
 		{ogImageUrl && <meta property="og:image:width" content="1200" />}
 		{ogImageUrl && <meta property="og:image:height" content="630" />}
 		{ogImageUrl && <meta property="og:image:alt" content={title} />}
