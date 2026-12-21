@@ -33,8 +33,6 @@ const modifiedTime = frontmatter.updatedDate
 const relatedPosts = await getRelatedPosts(cleanSlug, 3);
 
 const tags: string[] = frontmatter.tags ?? [];
-const category = tags[0];
-const categoryHue = category ? topicHue(category) : undefined;
 const author = frontmatter.author || 'Sudhir';
 const formattedDate = longDate(frontmatter.pubDate);
 const readTime = frontmatter.minutesRead?.trim() || 'Quick read';
@@ -52,7 +50,6 @@ const hasContents = headings.filter((heading) => heading.depth === 2).length > 1
 			tags: frontmatter.tags
 		}
 	}}
-	masthead={{ variant: 'post', runningTitle: frontmatter.title, minutes: minutesFrom(readTime) }}
 >
 	<script
 		type="application/ld+json"
@@ -82,10 +79,12 @@ const hasContents = headings.filter((heading) => heading.depth === 2).length > 1
 			keywords: frontmatter.tags?.join(', ') || ''
 		})}
 	/>
-	<ReadingProgress hue={categoryHue} />
+	<ReadingProgress headings={headings} minutes={minutesFrom(readTime)} />
 	<header class="shell post-header grid-12">
 		<div class="post-kicker ui" data-show style="--delay:200ms">
-			<a href="/posts" class="text-link is-back"><span class="arrow" aria-hidden="true">←</span> All writing</a>
+			<a href="/posts" class="text-link is-back"
+				><span class="arrow" aria-hidden="true">←</span> All writing</a
+			>
 			<ul class="post-topics" aria-label="Topics">
 				{
 					tags.map((tag) => (
@@ -107,10 +106,16 @@ const hasContents = headings.filter((heading) => heading.depth === 2).length > 1
 			transitionName={cleanSlug ? `post-title-${cleanSlug}` : undefined}
 			carry
 		/>
-		{frontmatter.description && <p class="post-deck" data-show style="--delay:800ms">{frontmatter.description}</p>}
+		{
+			frontmatter.description && (
+				<p class="post-deck" data-show style="--delay:800ms">
+					{frontmatter.description}
+				</p>
+			)
+		}
 		<div class="post-rule" data-draw style="--delay:900ms"></div>
 		<div class="post-meta ui" data-show style="--delay:1000ms">
-			<span>By <span class="author">{author}</span></span>
+			<span>By <a class="author" href="/about">{author}</a></span>
 			<time datetime={publishedTime}>{formattedDate}</time>
 			<span>{readTime}</span>
 			{
@@ -130,7 +135,9 @@ const hasContents = headings.filter((heading) => heading.depth === 2).length > 1
 		relatedPosts.length > 0 && (
 			<section class="shell post-continue grid-12" aria-labelledby="continue-reading">
 				<div class="continue-inner">
-					<h2 id="continue-reading">Continue reading</h2>
+					<h2 id="continue-reading">
+						Continue <em>reading</em>
+					</h2>
 					<IndexList posts={relatedPosts} columns={['topic']} />
 				</div>
 			</section>
@@ -178,26 +185,27 @@ const hasContents = headings.filter((heading) => heading.depth === 2).length > 1
 	}
 	.post-header :global(.post-title) {
 		grid-column: 1 / span 11;
-		margin-top: 32px;
-		font-size: var(--text-title);
+		margin-top: 26px;
+		font-size: clamp(2.6rem, 6vw, 5.5rem);
+		text-wrap: balance;
 		font-weight: 420;
 		line-height: 0.98;
 		letter-spacing: -0.03em;
 	}
 	.post-deck {
 		grid-column: 1 / span 8;
-		margin-top: 30px;
+		margin-top: 22px;
 		font-family: var(--font-reading);
 		font-size: var(--text-deck);
-		font-style: italic;
+		font-style: normal;
 		line-height: 1.38;
 		color: var(--body-ink);
 	}
 	.post-rule {
 		grid-column: 1 / -1;
 		height: 1px;
-		margin-top: 42px;
-		background: var(--fg);
+		margin-top: 32px;
+		background: var(--line);
 	}
 	.post-meta {
 		grid-column: 1 / -1;
@@ -210,11 +218,13 @@ const hasContents = headings.filter((heading) => heading.depth === 2).length > 1
 		color: var(--muted);
 	}
 	.author {
-		color: var(--fg);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+		color: var(--accent);
 	}
 
 	.post-grid {
-		padding-top: 56px;
+		padding-top: 40px;
 	}
 	.post-grid > :global(article) {
 		grid-column: 4 / span 6;
@@ -230,6 +240,9 @@ const hasContents = headings.filter((heading) => heading.depth === 2).length > 1
 	}
 	.continue-inner {
 		grid-column: 4 / span 8;
+	}
+	.continue-inner em {
+		color: var(--accent);
 	}
 	.continue-inner h2 {
 		font-family: var(--font-display-stack);
@@ -259,6 +272,10 @@ const hasContents = headings.filter((heading) => heading.depth === 2).length > 1
 			grid-column: 3 / span 8;
 			grid-row: 2;
 		}
+		:global(.reading-progress:not([hidden])) ~ .post-grid > :global(.contents-bar) {
+			display: none;
+		}
+		:global(.reading-progress:not([hidden])) ~ .post-grid > :global(article),
 		.post-grid:not(.has-contents) > :global(article) {
 			grid-row: 1;
 		}
@@ -272,13 +289,23 @@ const hasContents = headings.filter((heading) => heading.depth === 2).length > 1
 		.continue-inner {
 			grid-column: 1 / -1 !important;
 		}
+		.post-header {
+			padding-top: 14px;
+		}
+		.post-header :global(.post-title) {
+			font-size: clamp(2.125rem, 9.2vw, 2.6rem);
+			margin-top: 18px;
+			line-height: 1.04;
+		}
 		.post-deck {
-			margin-top: 22px;
+			font-size: 1.1875rem;
+			margin-top: 14px;
 		}
 		.post-rule {
-			margin-top: 28px;
+			margin-top: 18px;
 		}
 		.post-meta {
+			padding-block: 10px;
 			gap: 4px 20px;
 			font-size: var(--text-meta);
 		}

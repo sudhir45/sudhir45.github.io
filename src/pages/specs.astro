@@ -1,9 +1,10 @@
 ---
 /**
- * Folio component sheet: every shared component and token in both themes.
+ * Folio component sheet: every shared component and token in all three skies.
  * Not linked, noindex, and excluded from the sitemap. The in-code twin of the
  * "Components and tokens" artboard from the original design.
  */
+import Skyline from '@/components/Skyline.astro';
 import Base from '@/layouts/Base.astro';
 import PageHeading from '@/components/PageHeading.astro';
 import IndexList from '@/components/IndexList.astro';
@@ -37,7 +38,7 @@ const colours = [
 	['--accent', 'Amber']
 ];
 const type = [
-	['--text-hero', 'Hero', 'Security work,'],
+	['--text-hero', 'Hero', 'Security after hours.'],
 	['--text-title', 'Post title', 'Why theoretical'],
 	['--text-lead-title', 'Lead title', 'Selected essay'],
 	['--text-section', 'Section', 'Browse by topic'],
@@ -45,30 +46,32 @@ const type = [
 	['--text-prose', 'Prose', 'A control can be secure on paper.']
 ];
 const themes = [
-	{ id: 'light', label: 'Light' },
-	{ id: 'dark', label: 'Dark' }
-];
+	{ id: 'dawn', label: 'Dawn' },
+	{ id: 'dusk', label: 'Dusk' },
+	{ id: 'night', label: 'Night' }
+] as const;
 ---
 
 <Base
 	head={{
 		title: 'Specs | Sudhir',
-		description: 'Folio components and tokens in both themes.',
+		description: 'Folio components and tokens in all three skies.',
 		noindex: true
 	}}
 >
 	<div class="shell">
 		<PageHeading
-			title="Components"
+			title="Components" art="notebook"
 			tail="and tokens"
-			description="Every shared Folio component in both themes. This page is not linked from the site."
+			description="Every shared Folio component in all three skies. This page is not linked from the site."
 		/>
 	</div>
 	{
 		themes.map((theme) => (
-			<section class:list={['sheet', { dark: theme.id === 'dark' }]} aria-label={`${theme.label} theme`}>
+			<section class:list={['sheet', { dark: theme.id !== 'dawn' }]} data-sky={theme.id} aria-label={`${theme.label} theme`}>
 				<div class="shell">
 					<p class="sc sheet-label">{theme.label} theme</p>
+					<Skyline preview={theme.id} />
 
 					<h2 class="spec-h">Colour</h2>
 					<ul class="swatches">

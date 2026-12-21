@@ -8,19 +8,34 @@ import { chronologicalPosts } from '@/utils/editorial';
 const posts = chronologicalPosts(await getAllPosts());
 const topics = await getAllTopicsWithCounts();
 const years = [...new Set(posts.map((post) => post.data.pubDate.getUTCFullYear()))];
-const description = 'Essays, technical breakdowns, and notes from working in cybersecurity.';
+const description = 'I write about cybersecurity, from firewall rules to the CISSP exam.';
 ---
 
 <Base head={{ title: 'Writing | Sudhir', description }}>
 	<div class="shell">
-		<PageHeading title="Writing" description={description} rule={false} />
+		<PageHeading title="Writing" art="notebook" description={description} rule={false}>
+			<div class="shortcuts ui">
+				<a href="/tags">Browse topics ↗</a><button type="button" data-pick hidden
+					>Pick an essay for me ↗</button
+				>
+			</div></PageHeading
+		>
 		<div class="archive-tools ui">
 			<fieldset class="topic-filters">
 				<legend class="visually-hidden">Filter by topic</legend>
-				<button type="button" class="sc" data-topic-filter="all" aria-pressed="true">All topics</button>
+				<button type="button" class="sc" data-topic-filter="all" aria-pressed="true"
+					>All topics</button
+				>
 				{
 					topics.map((topic) => (
-						<button type="button" class="sc" data-topic-filter={topic.name} aria-pressed="false">
+						<button
+							type="button"
+							class="sc"
+							data-topic-filter={topic.name}
+							data-slug={topic.slug}
+							data-hue={topic.hue}
+							aria-pressed="false"
+						>
 							{topic.name}
 						</button>
 					))
@@ -59,9 +74,21 @@ const description = 'Essays, technical breakdowns, and notes from working in cyb
 			const filter = document.querySelector<HTMLSelectElement>('#topic-filter');
 			if (!filter) return;
 			const rows = [...document.querySelectorAll<HTMLElement>('[data-post]')];
+			const pick = document.querySelector<HTMLButtonElement>('[data-pick]');
+			if (pick) {
+				pick.hidden = false;
+				pick.addEventListener(
+					'click',
+					() => {
+						const visible = rows.filter((row) => !row.hidden);
+						visible[Math.floor(Math.random() * visible.length)]?.querySelector('a')?.click();
+					},
+					{ signal }
+				);
+			}
 			const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-topic-filter]')];
 			const underline = document.querySelector<HTMLElement>('[data-filter-underline]');
-			// One amber underline slides to the selected filter.
+			const topicButtons = new Map(buttons.map((button) => [button.dataset.topicFilter!, button]));
 			const placeUnderline = () => {
 				const active = buttons.find((button) => button.getAttribute('aria-pressed') === 'true');
 				if (!underline || !active) return;
@@ -69,15 +96,26 @@ const description = 'Essays, technical breakdowns, and notes from working in cyb
 				underline.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop + active.offsetHeight - 6}px)`;
 			};
 			const apply = (topic: string) => {
+				const active = topicButtons.get(topic);
+				const url = new URL(location.href);
+				if (active?.dataset.slug) url.searchParams.set('topic', active.dataset.slug);
+				else url.searchParams.delete('topic');
+				if (url.href !== location.href) history.replaceState(history.state, '', url);
 				filter.value = topic;
 				buttons.forEach((button) =>
 					button.setAttribute('aria-pressed', String(button.dataset.topicFilter === topic))
 				);
 				let count = 0;
 				rows.forEach((row) => {
-					row.hidden =
-						filter.value !== 'all' && !(row.dataset.topics || '').split('|').includes(filter.value);
-					if (!row.hidden) count++;
+					const tags = (row.dataset.topics || '').split('|');
+					row.hidden = topic !== 'all' && !tags.includes(topic);
+					if (row.hidden) return;
+					count++;
+					const label = topic === 'all' ? (tags[0] ?? '') : topic;
+					row.querySelectorAll<HTMLElement>('[data-row-topic]').forEach((el) => {
+						el.textContent = label;
+					});
+					row.style.setProperty('--topic-hue', topicButtons.get(label)?.dataset.hue ?? '0');
 				});
 				document.querySelectorAll<HTMLElement>('[data-year-group]').forEach((group) => {
 					group.hidden = !group.querySelector('[data-post]:not([hidden])');
@@ -85,6 +123,7 @@ const description = 'Essays, technical breakdowns, and notes from working in cyb
 				document.getElementById('archive-count')!.textContent =
 					`${count} ${count === 1 ? 'post' : 'posts'}`;
 				document.getElementById('archive-empty')!.hidden = count > 0;
+				if (pick) pick.disabled = count === 0;
 				placeUnderline();
 			};
 			filter.addEventListener('change', () => apply(filter.value), { signal });
@@ -95,12 +134,30 @@ const description = 'Essays, technical breakdowns, and notes from working in cyb
 			);
 			window.addEventListener('resize', placeUnderline, { passive: true, signal });
 			document.fonts?.ready.then(placeUnderline);
-			apply(filter.value);
+			const slug = new URL(location.href).searchParams.get('topic');
+			apply(buttons.find((button) => button.dataset.slug === slug)?.dataset.topicFilter ?? 'all');
 		});
 	</script>
 </Base>
 
 <style>
+	.shortcuts {
+		display: flex;
+		gap: 6px 24px;
+		flex-wrap: wrap;
+		margin-top: 14px;
+		color: var(--accent);
+		font-size: 14px;
+	}
+	.shortcuts a,
+	.shortcuts button {
+		line-height: 44px;
+		cursor: pointer;
+	}
+	.shortcuts :is(button, a):hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
 	.archive-tools {
 		display: flex;
 		flex-wrap: wrap;
@@ -122,6 +179,9 @@ const description = 'Essays, technical breakdowns, and notes from working in cyb
 		border: 0;
 	}
 	.topic-filters button {
+		font: 500 var(--text-ui) var(--font-ui);
+		text-transform: none;
+		letter-spacing: normal;
 		min-height: 44px;
 		padding: 0;
 		border: 0;
@@ -131,13 +191,13 @@ const description = 'Essays, technical breakdowns, and notes from working in cyb
 	}
 	.topic-filters button:hover,
 	.topic-filters button[aria-pressed='true'] {
-		color: var(--fg);
+		color: var(--accent);
 	}
 	.filter-underline {
 		position: absolute;
 		top: 0;
 		left: 0;
-		height: 1px;
+		height: 2px;
 		background: var(--accent);
 		transition:
 			transform var(--dur-move) var(--ease-rise),

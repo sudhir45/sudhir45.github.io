@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Sudhir reading a book</title>
+  <path d="M11 151h153m-119 5h83" stroke="var(--reader-rim)" stroke-width="1.5"/>
+  <g class="reader-dawn">
+    <circle cx="138" cy="47" r="14" fill="#fcdbad"/>
+    <path d="M138 23v-8m17 17 5-6m-40 6-6-6m46 22h7" stroke="var(--accent)" stroke-width="2"/>
+  </g>
+  <path class="reader-dusk" d="M20 78h25m-18-8h26m73-24h23m-6 9h19" stroke="var(--reader-rim)" stroke-width="1.8"/>
+  <g class="reader-night" stroke="#fff4d0" fill="#fff4d0">
+    <path transform="translate(136 43) scale(1)" d="M0-7Q0 0 5 0Q0 0 0 7Q0 0-5 0Q0 0 0-7"/>
+    <path transform="translate(40 65) scale(0.8)" d="M0-7Q0 0 5 0Q0 0 0 7Q0 0-5 0Q0 0 0-7"/>
+    <path transform="translate(121 22) scale(0.65)" d="M0-7Q0 0 5 0Q0 0 0 7Q0 0-5 0Q0 0 0-7"/>
+  </g>
+  <g stroke="#101932" stroke-width="2">
+    <g style="transform-origin:89px 79px;transform:rotate(var(--reader-tilt))">
+      <path d="M58 73l-8-12 5-2q-10-14 4-27l-5-4 15-1q16-14 31-3l9-3-1 6q18 3 14 26l-7 12-9 4L82 84Z" fill="#101932" stroke="var(--reader-rim)" stroke-width="1.5"/>
+      <path d="M71 60Q79 59 87 45L85 55Q97 55 108 42L115 65Q115 80 96 84L94 95H78L77 78Q68 76 66 70Q56 61 65 57Z" fill="#e8a77d" stroke-width="2.5"/>
+      <path d="M83 62l5 2m14-2 5-2M96 64l2 6h-4m-3 5 7-1" stroke-width="1.85"/>
+    </g>
+    <path d="M41 127Q40 90 73 80Q86 95 99 82Q126 83 136 128L117 140H64Z" fill="var(--reader-shirt)" stroke-width="3"/>
+    <path d="M35 149Q17 142 24 124Q33 107 62 127L111 142 130 135q17 0 18 14H35Z" fill="#101932" stroke="var(--reader-rim)" stroke-width="1.6"/>
+    <path d="M128 149Q161 147 156 125Q150 107 124 119L79 134L48 140q-9 4-4 9Z" fill="#2c3d61" stroke="var(--reader-rim)" stroke-width="1.6"/>
+    <path d="M51 140l16-2 4 11H46q-4-7 5-9" fill="var(--reader-paper)"/>
+    <g style="transform-origin:96px 113px;transform:rotate(calc(-1 * var(--reader-tilt)))">
+      <path d="M96 98Q80 87 62 90L67 122Q83 119 96 129Q108 118 126 118L133 86Q111 87 96 98Z" fill="var(--reader-paper)" stroke-width="2.5"/>
+      <path d="M96 98v31m-27-31 17 3m-15 4 17 3m16-8 19-6m-20 12 19-6m-20 13 17-6" stroke="#916a53" stroke-width="1.5"/>
+      <path d="M58 114q-4-14 5-13l10 4q6 9-9 12zm75-14q9 8-3 15l-10-4q-3-10 13-11Z" fill="#eda77f"/>
+    </g>
+  </g>
+</svg>

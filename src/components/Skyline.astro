@@ -1,0 +1,202 @@
+---
+interface Props {
+	leadUrl?: string;
+	leadLabel?: string;
+	article?: boolean;
+	preview?: 'dawn' | 'dusk' | 'night';
+}
+const { leadUrl, leadLabel, preview, article } = Astro.props;
+---
+
+<div
+	style={preview
+		? `--sky-strip:url('/${preview}-strip.svg');--sky-small:url('/${preview}-small.svg')`
+		: undefined}
+	class:list={['waterfront', { cover: leadUrl, article }]}
+>
+	{
+		leadUrl && (
+			<div class="shell front">
+				<div class="copy">
+					<h1>
+						Security
+						<br />
+						<em>after hours.</em>
+					</h1>
+					<p class="intro ui">I'm Sudhir. I write about cybersecurity.</p>
+					<a href={leadUrl} class="ui">
+						{leadLabel ?? 'Browse writing'} <span aria-hidden="true">→</span>
+					</a>
+				</div>
+			</div>
+		)
+	}
+</div>
+<style>
+	.waterfront {
+		isolation: isolate;
+		position: relative;
+		background: var(--bg);
+		color: #fff2dd;
+		height: clamp(260px, 22vw, 350px);
+	}
+	.waterfront:before,
+	.waterfront:after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+	}
+	.waterfront:before {
+		background-image: var(--sky-strip);
+		background-size: 100% 100%;
+	}
+	.waterfront:after {
+		background:
+			linear-gradient(#071332bb, transparent 70%), linear-gradient(transparent 86%, var(--bg));
+	}
+	.cover {
+		height: auto;
+	}
+	.cover:before {
+		background-image: var(--sky-wide);
+	}
+	.cover:after {
+		background:
+			linear-gradient(transparent 90%, var(--bg)),
+			linear-gradient(90deg, #050e2bca, #08112878 37%, transparent 62%),
+			linear-gradient(#07102e42, transparent 28%);
+	}
+	.front {
+		min-height: clamp(730px, 100svh, 1020px);
+		padding-block: clamp(152px, 12vw, 206px) 26px;
+	}
+	h1 {
+		font: 420 clamp(86px, 8.6vw, 148px)/0.89 var(--font-display-stack);
+		letter-spacing: -0.052em;
+		margin: 23px 0 28px;
+	}
+	em {
+		color: var(--sunlight);
+		font-weight: var(--display-italic);
+	}
+	.intro {
+		font-size: clamp(16px, 1.24vw, 21px);
+		max-width: 36ch;
+		line-height: 1.58;
+		text-shadow: 0 1px 8px #09112d;
+	}
+	.copy a {
+		max-width: min(100%, 40ch);
+		text-wrap: balance;
+		display: inline-flex;
+		align-items: center;
+		border-radius: 32px;
+		min-height: 44px;
+		gap: 18px;
+		margin-top: 30px;
+		font-size: 14px;
+		font-weight: 550;
+		padding: 13px 22px;
+		background: var(--sunlight);
+		color: #101630;
+	}
+	.copy a span {
+		font-size: 19px;
+		line-height: 1;
+	}
+	a:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	:focus-visible {
+		outline: 2px solid white;
+		outline-offset: 4px;
+	}
+	@media (max-width: 1000px) {
+		.intro {
+			max-width: 30ch;
+		}
+		.front {
+			min-height: 720px;
+		}
+		h1 {
+			font-size: 9.6vw;
+		}
+	}
+	@media (max-width: 680px) {
+		.waterfront:not(.cover) {
+			height: 295px;
+		}
+		.waterfront:before {
+			background-image: var(--sky-small);
+		}
+		.waterfront:after {
+			background:
+				linear-gradient(#071332cf, #08133288 40%, transparent 72%),
+				linear-gradient(transparent 86%, var(--bg));
+		}
+		.cover:before {
+			background-image: var(--sky-phone);
+		}
+		.cover:after {
+			background:
+				linear-gradient(transparent 91%, var(--bg)),
+				linear-gradient(#07153088, #09132e66 44%, transparent 70%);
+		}
+		.front {
+			min-height: clamp(800px, 100svh, 980px);
+			padding-block: 161px 18px;
+		}
+		h1 {
+			font-size: clamp(54px, 15.8vw, 96px);
+			margin: 18px 0 20px;
+		}
+		.intro {
+			font-size: 15px;
+			max-width: 32ch;
+		}
+		.copy a {
+			margin-top: 20px;
+			padding: 12px 16px;
+			font-size: 13px;
+		}
+	}
+	@media print {
+		.waterfront {
+			display: none;
+		}
+	}
+	@media (min-width: 681px) and (max-width: 1000px) {
+		.front {
+			padding-top: 134px;
+		}
+	}
+	.waterfront.article {
+		height: clamp(220px, 18vw, 280px);
+	}
+	@media (max-width: 680px) {
+		.waterfront.article {
+			height: 242px;
+		}
+		.waterfront.article:after {
+			background:
+				linear-gradient(#071332e0, #08133299 40%, transparent 70%),
+				linear-gradient(transparent 86%, var(--bg));
+		}
+	}
+	/* Leave room for all six guesses and the touch keyboard. */
+	:global(body:has(.game-main)) .waterfront {
+		flex: 0 0 178px;
+	}
+	@media (max-width: 680px) {
+		:global(body:has(.game-main)) .waterfront {
+			flex-basis: clamp(116px, calc(100dvh - 540px), 198px);
+		}
+		:global(body:has(.game-main)) .waterfront:after {
+			background:
+				linear-gradient(#071332cf, #0813329c 57%, transparent 80%),
+				linear-gradient(transparent 86%, var(--bg));
+		}
+	}
+</style>

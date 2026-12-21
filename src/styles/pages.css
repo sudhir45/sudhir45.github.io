@@ -24,19 +24,20 @@
 
 	/* ---------- Cyberdle ---------- */
 	body:has(.game-main) {
-		height: 100dvh;
+		min-height: 100dvh;
 	}
 	body:has(.game-main) .site-footer {
 		display: none;
 	}
+	/* The shared skyline and puzzle need separate rows inside the viewport. */
 	body:has(.game-main) #main-content {
 		display: flex;
-		min-height: 0;
+		flex-direction: column;
 	}
 	.game-main {
+		flex: 1 0 auto;
 		display: flex;
 		align-items: center;
-		min-height: 0;
 		padding-block: 24px;
 	}
 	.game-layout {
@@ -48,6 +49,10 @@
 	}
 	.game-intro .category {
 		margin-bottom: 18px;
+	}
+	.game-intro h1 em {
+		color: var(--accent);
+		font-weight: 370;
 	}
 	.game-intro h1 {
 		font-family: var(--font-display-stack);
@@ -62,7 +67,7 @@
 		margin-bottom: 20px;
 		font-family: var(--font-reading);
 		font-size: 19px;
-		font-style: italic;
+		font-style: normal;
 		line-height: 1.45;
 		color: var(--body-ink);
 	}
@@ -137,12 +142,19 @@
 		gap: 16px;
 		min-width: 0;
 	}
+	.game-board,
+	.game-board > div {
+		gap: 6px;
+	}
+	.game-intro .meta-mono {
+		margin-top: 8px;
+	}
 	.game-tile {
 		position: relative;
 		display: grid;
 		place-items: center;
 		width: clamp(34px, 5.6dvh, 52px);
-		height: clamp(34px, 5.6dvh, 52px);
+		aspect-ratio: 1;
 		border: 1px solid var(--frame);
 		font: 500 23px var(--font-code);
 	}
@@ -172,6 +184,11 @@
 	}
 	.game-key:hover {
 		border-color: var(--fg);
+	}
+	.game-results {
+		max-height: 100%;
+		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 	.game-layout [role='dialog'] {
 		overflow-y: auto;
@@ -226,11 +243,14 @@
 			right: 0;
 			font-size: var(--text-xs);
 		}
+		.game-tile {
+			width: clamp(32px, calc((100dvh - 558px) / 6), 52px);
+		}
 		.game-play {
 			gap: 12px;
 		}
 	}
-	@media (max-width: 700px) and (max-height: 700px) {
+	@media (max-width: 700px) and (max-height: 790px) {
 		.game-main {
 			padding-block: 8px;
 		}
@@ -249,8 +269,85 @@
 		}
 		.game-tile {
 			width: clamp(28px, 4.8dvh, 36px);
-			height: clamp(28px, 4.8dvh, 36px);
 		}
+	}
+
+	@media (max-width: 375px) and (max-height: 740px) {
+		.game-tile {
+			width: 28px;
+			font-size: 19px;
+		}
+	}
+
+	@media (max-width: 700px) and (max-height: 680px) {
+		.game-main {
+			padding-block: 5px;
+		}
+		.game-tile {
+			width: clamp(28px, calc((100dvh - 400px) / 6), 34px);
+			font-size: 19px;
+		}
+		.game-board,
+		.game-board > div {
+			gap: 4px;
+		}
+		.game-intro .meta-mono {
+			margin-top: 0;
+		}
+		.game-legend {
+			gap: 4px 10px;
+			margin-bottom: 0;
+		}
+		.game-layout,
+		.game-play {
+			gap: 5px;
+		}
+		.game-keyboard {
+			gap: 4px;
+		}
+		.game-key-row {
+			gap: 3px;
+		}
+	}
+	.game-play {
+		position: relative;
+	}
+	.game-message {
+		pointer-events: none;
+		position: absolute;
+		top: 0;
+	}
+	.game-message > div {
+		white-space: nowrap;
+	}
+	.game-key.game-mark-absent,
+	.game-key.game-mark-present,
+	.game-key.game-mark-correct {
+		transition: none;
+	}
+	.game-intro .game-legend {
+		line-height: 1.45;
+	}
+	.game-tile:not(.game-mark-correct, .game-mark-present, .game-mark-absent) {
+		border-color: var(--frame);
+	}
+	.game-tile[data-next] {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+		background: var(--accent-tint);
+	}
+	.game-tile.game-mark-present::after {
+		width: 6px;
+		height: 6px;
+	}
+	.game-tile.game-mark-correct::after {
+		height: 4px;
+	}
+	.game-layout [aria-label='Close result'] {
+		min-width: 36px;
+		min-height: 36px;
+		top: 10px;
+		right: 10px;
 	}
 
 	/* ---------- Presentation viewer ---------- */

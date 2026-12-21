@@ -1,4 +1,10 @@
-<div id="search-modal" class="search-modal hidden" role="dialog" aria-modal="true" aria-labelledby="search-title">
+<div
+	id="search-modal"
+	class="search-modal hidden"
+	role="dialog"
+	aria-modal="true"
+	aria-labelledby="search-title"
+>
 	<div class="search-panel">
 		<div class="search-head">
 			<h2 id="search-title" class="sc">Search the writing</h2>
@@ -7,7 +13,13 @@
 			</button>
 		</div>
 		<div class="search-field">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.5"
+				aria-hidden="true"
+			>
 				<path stroke-linecap="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
 			</svg>
 			<input
@@ -482,6 +494,14 @@
 		};
 		const onKeydown = (event: KeyboardEvent) => {
 			const open = !modal.classList.contains('hidden');
+			// Do not put a second focus trap behind an open slide or game dialog.
+			if (
+				!open &&
+				document.querySelector(
+					'dialog[open], [role="dialog"][aria-modal="true"]:not(#search-modal):not(.hidden)'
+				)
+			)
+				return;
 			if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
 				event.preventDefault();
 				openModal();

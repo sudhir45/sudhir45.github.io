@@ -1,7 +1,18 @@
 ---
 import RiseTitle from './RiseTitle.astro';
 
+// Small pen illustrations share the active sky's ink and paper colours.
+const sketches = {
+	notebook:
+		'M38 32l103-12 12 117-103 11z M45 35l90-10 11 106-90 10z M64 33l10 104 M81 55l38-4m-37 15 43-5m-42 16 34-4m-33 15 20-2 M44 57l12-1m-11 17 12-1M47 89l12-1m-10 18 12-1m-10 16 12-1 M117 118l6-20 53-65q8-4 12 8l-53 65z M123 98l12 8m-14 3 5 4m41-68 12 8m-7-14 11 8 M35 155h127m7 0h19',
+	mic: 'M73 82V43a29 29 0 0 1 58 0v39a29 29 0 0 1-58 0z M60 67v14a42 42 0 0 0 84 0V67 M97 124v20h10v-20 M76 152q0-8 21-8h10q21 0 21 8z M74 43h18m-18 9h18m-18 9h18m21-18h17m-17 9h17m-17 9h17 M83 78q0 19 20 22 M157 48q14 15 0 30m9-40q25 25 0 50M47 48q-14 15 0 30m-9-40q-25 25 0 50 M55 157h98',
+	topics:
+		'M26 45h58l12 15h81v70H26z M39 44V26h49l14 15h64v18 M26 130l20-58h148l-17 58 M58 87h57m-60 10h40 M134 109h28m-24-7h27 M20 136h166m-123 6h71',
+	privacy:
+		'M52 23h80l26 26v27M52 23v122h64m16-122v26h26 M72 53h37M72 66h56M72 79h33M72 92h23M72 105h27 M123 104h58v42h-58z M133 104V90a19 19 0 0 1 38 0v14 M140 104V91a12 12 0 0 1 24 0v13 M152 125v9m0-9a4 4 0 1 1 .1 0 M42 153h149'
+};
 interface Props {
+	art?: keyof typeof sketches;
 	title: string;
 	/** Optional second headline line, set in italic. */
 	tail?: string;
@@ -15,24 +26,96 @@ interface Props {
 	carry?: boolean;
 	transitionName?: string;
 }
-const { title, tail, description, kicker, hue, rule = true, carry = false, transitionName } = Astro.props;
+const {
+	art,
+	title,
+	tail,
+	description,
+	kicker,
+	hue,
+	rule = true,
+	carry = false,
+	transitionName
+} = Astro.props;
 ---
 
-<header class="page-heading">
-	{
-		kicker && (
-			<p
-				class:list={['kicker sc', { 'topic-colored': hue !== undefined }]}
-				style={hue !== undefined ? `--topic-hue:${hue}` : undefined}
-				data-show
+<header class:list={['page-heading', { 'with-sketch': art }]}>
+	<div>
+		{
+			kicker && (
+				<p
+					class:list={['kicker sc', { 'topic-colored': hue !== undefined }]}
+					style={hue !== undefined ? `--topic-hue:${hue}` : undefined}
+					data-show
+				>
+					{hue !== undefined && <span class="topic-dot" aria-hidden="true" />}
+					{kicker}
+				</p>
+			)
+		}
+		<RiseTitle
+			level={1}
+			lines={tail ? [title, tail] : [title]}
+			delay={100}
+			carry={carry}
+			transitionName={transitionName}
+		/>
+		{
+			description && (
+				<p class="deck" data-show style="--delay:400ms">
+					{description}
+				</p>
+			)
+		}
+		<slot />
+	</div>{
+		art && (
+			<svg
+				class="sketch"
+				viewBox="0 0 210 175"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.3"
+				stroke-linejoin="round"
+				stroke-linecap="round"
+				aria-hidden="true"
 			>
-				{hue !== undefined && <span class="topic-dot" aria-hidden="true" />}
-				{kicker}
-			</p>
+				<>
+					<circle cx="104" cy="87" r="78" fill="currentColor" opacity=".07" stroke="none" />
+					<path d={sketches[art]} />
+				</>
+			</svg>
 		)
 	}
-	<RiseTitle level={1} lines={tail ? [title, tail] : [title]} delay={100} carry={carry} transitionName={transitionName} />
-	{description && <p class="deck" data-show style="--delay:400ms">{description}</p>}
-	<slot />
 </header>
-{rule && <div class="page-heading-rule" data-draw style="--delay:300ms" aria-hidden="true"></div>}
+{rule && <div class="page-heading-rule" data-draw style="--delay:300ms" aria-hidden="true" />}
+
+<style>
+	.with-sketch {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) min(22%, 230px);
+		align-items: center;
+		gap: 5%;
+	}
+	.sketch {
+		width: 100%;
+		color: var(--accent);
+		transform: rotate(-4deg);
+		justify-self: end;
+	}
+	@media (max-width: 680px) {
+		.with-sketch {
+			display: block;
+			position: relative;
+		}
+		.sketch {
+			position: absolute;
+			top: 17px;
+			right: 0;
+			width: clamp(52px, 15vw, 80px);
+		}
+		.with-sketch :global(h1) {
+			padding-right: 20%;
+		}
+	}
+</style>
