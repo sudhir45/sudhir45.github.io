@@ -48,7 +48,7 @@ const ogImageUrl = baseOgImage.startsWith('http') ? baseOgImage : `${siteUrl}${b
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-		<!-- Browser bar colour; theme.ts keeps it in step with the page theme. Dusk is the default. -->
+		<!-- Browser bar colour; theme.ts keeps it in step with the page theme. Dusk is the no-script fallback. -->
 		<meta name="theme-color" content="#101630" data-theme-color />
 
 		<title>{title}</title>
@@ -157,10 +157,32 @@ const ogImageUrl = baseOgImage.startsWith('http') ? baseOgImage : `${siteUrl}${b
 					saved = localStorage.getItem('theme');
 					motion = localStorage.getItem('motion');
 				} catch {}
-				// Accept the previous light/dark preference on first paint.
-				root.dataset.sky =
-					saved === 'light' || saved === 'dawn' ? 'dawn' : saved === 'night' ? 'night' : 'dusk';
-				root.classList.toggle('dark', root.dataset.sky !== 'dawn');
+				// Run synchronously before paint and reuse the same clock after hydration.
+				const colors = { dawn: '#f6f9fc', dusk: '#101630', night: '#050d1e' };
+				window.sudhirSky = (preference) => {
+					const now = new Date();
+					const [choice, expiry] = (preference || '').split(':');
+					const until = Number(expiry);
+					// Older untimed choices fall back to the visitor's clock.
+					if (Object.hasOwn(colors, choice) && Number.isFinite(until) && until > now.getTime()) {
+						return { sky: choice, color: colors[choice], next: until };
+					}
+					const minutes = now.getHours() * 60 + now.getMinutes();
+					const dawn = 5 * 60 + 30,
+						dusk = 17 * 60,
+						night = 19 * 60 + 30;
+					const sky =
+						minutes < dawn || minutes >= night ? 'night' : minutes < dusk ? 'dawn' : 'dusk';
+					const boundary =
+						minutes < dawn ? dawn : minutes < dusk ? dusk : minutes < night ? night : 1440 + dawn;
+					// Local calendar arithmetic also handles daylight-saving changes overnight.
+					const next = now.setHours(0, boundary, 0, 0);
+					return { sky, color: colors[sky], next };
+				};
+				const { sky, color } = window.sudhirSky(saved);
+				root.dataset.sky = sky;
+				root.classList.toggle('dark', sky !== 'dawn');
+				document.querySelector('meta[data-theme-color]').content = color;
 				if (!['full', 'reduced', 'off'].includes(motion))
 					motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
 				root.dataset.motion = motion;
