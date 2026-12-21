@@ -10,7 +10,14 @@ const analyticsEnabled = Boolean(import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim(
 
 <Base head={{ title, description }}>
 	<div class="shell">
-		<PageHeading title="Imprint" description="Legal information for sudhir.is-a.dev." />
+		<PageHeading
+			title="Imprint"
+			art="privacy"
+			description="Who runs this site and how it handles your data."
+		>
+			<a href="#privacy" class="text-link privacy-link">Jump to privacy and analytics ↓</a
+			></PageHeading
+		>
 		<div class="legal grid-12">
 			<div class="prose">
 				<section>
@@ -62,7 +69,7 @@ const analyticsEnabled = Boolean(import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim(
 					}
 					<p>A few settings live in your browser's storage. They never leave your device.</p>
 					<ul>
-						<li><code>theme</code> · light or dark mode</li>
+						<li><code>theme</code> · Dawn, Dusk or Night appearance</li>
 						<li><code>motion</code> · the motion level chosen in the footer</li>
 						<li>
 							<code>cyberdle:v1:*</code> · Cyberdle progress, statistics, and the random offset that picks
@@ -203,6 +210,10 @@ const analyticsEnabled = Boolean(import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim(
 </script>
 
 <style>
+	.privacy-link {
+		margin-top: 18px;
+		color: var(--accent);
+	}
 	.legal {
 		padding-top: 48px;
 	}

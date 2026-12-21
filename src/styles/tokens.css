@@ -1,31 +1,40 @@
-/* Folio tokens: warm paper, charcoal, restrained amber. Colour values are unchanged from the editorial serif design. */
+/* Mumbai Blue. Dawn supplies the light palette. */
 
-:root {
+:root,
+.sheet[data-sky='dawn'] {
+	--sunlight: #d7edff;
+	--reader-rim: #4f7090;
+	--reader-shirt: #e8aa65;
+	--reader-paper: #ffefd6;
+	--reader-tilt: -7deg;
 	color-scheme: light;
 
 	/* Colour */
-	--bg: oklch(97.7% 0.009 82);
+	--bg: #f6f9fc;
 	--surface: var(--bg);
-	--surface-2: oklch(94% 0.012 82);
-	--fg: oklch(23% 0.012 65);
-	--body-ink: oklch(34% 0.012 65);
-	--muted: oklch(47% 0.014 65);
+	--surface-2: #e3edf7;
+	--fg: #192e40;
+	--body-ink: #2e4152;
+	--muted: #526374;
 	--faint: var(--muted);
 	--subtle: var(--muted);
-	--line: oklch(82% 0.016 82);
+	--line: #c4d3e1;
 	--line-strong: var(--fg);
-	--frame: oklch(58% 0.014 65);
-	--accent: oklch(46% 0.095 57);
+	--frame: oklch(58% 0.024 250);
+	--accent: #285887;
 	--accent-strong: var(--accent);
 	--accent-contrast: var(--bg);
-	--accent-tint: oklch(46% 0.095 57 / 0.07);
-	--game-correct: oklch(43% 0.075 145);
-	--art: oklch(67% 0.024 82);
-	--art-edge: oklch(49% 0.024 82);
-	--art-tint: oklch(88% 0.019 82);
+	--accent-tint: #28588712;
+	--game-absent: #596374;
+	--game-present: #135da8;
+	--game-correct: #116344;
+	--art: oklch(67% 0.024 250);
+	--art-edge: oklch(49% 0.024 250);
+	--art-tint: oklch(88% 0.019 250);
 
 	/* Type */
 	/* Two optical cuts of Source Serif 4 (see fonts.css): Display for about 30px and up, Text below. */
+	--display-italic: 355;
 	--font-display-stack: 'Source Serif Display', Georgia, serif;
 	--font-reading: 'Source Serif Text', Georgia, serif;
 	--font-ui: 'Inter Folio', 'Inter', 'Segoe UI', 'Helvetica Neue', sans-serif;
@@ -44,7 +53,7 @@
 	--text-small: 0.9375rem; /* 15px */
 	--text-ui: 0.875rem; /* 14px */
 	--text-meta: 0.8125rem; /* 13px */
-	--text-smallcaps: 0.75rem; /* 12px, Inter 500 uppercase, 0.14em tracking */
+	--text-smallcaps: 0.75rem; /* 12px, Inter 500 uppercase, 0.095em tracking */
 	--text-xs: 0.75rem; /* 12px */
 
 	/* Layout */
@@ -74,23 +83,53 @@
 }
 
 .dark {
+	--sunlight: #ffce92;
+	--reader-rim: #b4a7d2;
+	--reader-shirt: #ec9065;
+	--reader-paper: #ffe5c7;
+	--reader-tilt: 0deg;
 	color-scheme: dark;
-	--bg: oklch(21% 0.012 65);
+	--bg: #101630;
 	--surface: var(--bg);
-	--surface-2: oklch(25% 0.014 65);
-	--fg: oklch(94% 0.012 82);
-	--body-ink: oklch(84% 0.014 82);
-	--muted: oklch(72% 0.016 82);
+	--surface-2: #1b2444;
+	--fg: #f8efe3;
+	--body-ink: #e1e1eb;
+	--muted: #b8bbc9;
 	--faint: var(--muted);
 	--subtle: var(--muted);
-	--line: oklch(38% 0.017 65);
-	--frame: oklch(59% 0.014 65);
-	--accent: oklch(76% 0.085 65);
+	--line: #414965;
+	--frame: oklch(59% 0.024 250);
+	--accent: #ffc398;
 	--accent-strong: var(--accent);
 	--accent-contrast: var(--bg);
-	--accent-tint: oklch(76% 0.085 65 / 0.08);
-	--game-correct: oklch(76% 0.075 145);
-	--art: oklch(48% 0.027 82);
-	--art-edge: oklch(67% 0.023 82);
-	--art-tint: oklch(29% 0.02 82);
+	--accent-tint: #99bdff18;
+	--game-absent: #8896ad;
+	--game-present: #96c8ff;
+	--game-correct: #88dbab;
+	--art: oklch(48% 0.027 250);
+	--art-edge: oklch(67% 0.023 250);
+	--art-tint: oklch(29% 0.02 250);
+}
+.dark[data-sky='night'] {
+	--bg: #050d1e;
+	--game-present: #98ccff;
+	--surface: var(--bg);
+	--surface-2: #111e35;
+	--fg: #e8eefb;
+	--body-ink: #d6e1f8;
+	--muted: #afb9d0;
+	--line: #33415b;
+	--accent: #bfd5f5;
+	--display-italic: 380;
+	--sunlight: #c5dfff;
+	--reader-rim: #a4bfee;
+	--reader-shirt: #86a6dc;
+	--reader-paper: #d7e8ff;
+	--reader-tilt: 9deg;
+	--accent-strong: var(--accent);
+	--accent-contrast: var(--bg);
+	--accent-tint: #bfd5f518;
+	--line-strong: var(--fg);
+	--subtle: var(--muted);
+	--faint: var(--muted);
 }

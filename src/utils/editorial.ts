@@ -7,7 +7,6 @@ export const EDITORIAL = {
 		'prompt-injection-llm-security',
 		'security-architecture-fundamentals'
 	],
-	about: ['good-enough-security', 'prompt-injection-llm-security', 'cissp-passing-journey'],
 	recentLimit: 6
 };
 export const chronologicalPosts = (posts: SitePost[]) =>

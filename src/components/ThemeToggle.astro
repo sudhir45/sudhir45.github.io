@@ -1,56 +1,77 @@
-<button
-	type="button"
-	class="theme-toggle"
-	data-theme-toggle
-	aria-label="Switch to dark theme"
-	title="Switch to dark theme"
-	aria-pressed="false"
->
-	<svg
-		class="theme-moon"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		stroke-width="1.5"
-		aria-hidden="true"><path d="M20.7 13A9 9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"></path></svg
-	>
-	<svg
-		class="theme-sun"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		stroke-width="1.5"
-		aria-hidden="true"
-		><circle cx="12" cy="12" r="4"></circle><path
-			d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg
-	>
-</button>
+---
+const skies = [
+	['dawn', 'Dawn', 'M2 17h20M5 21h14M7 14a5 5 0 0 1 10 0M12 7V2m-3 3 3-3 3 3M4 7l2 2m14-2-2 2'],
+	['dusk', 'Dusk', 'M2 17h20M5 21h14M7 14a5 5 0 0 1 10 0M12 2v5m-3-3 3 3 3-3M4 7l2 2m14-2-2 2'],
+	['night', 'Night', 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z']
+] as const;
+---
 
+<div class="skies ui" role="group" aria-label="Sky over Mumbai">
+	{
+		skies.map(([key, name, path]) => (
+			<button type="button" data-sky-choice={key} aria-pressed={key === 'dusk'}>
+				<svg
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.6"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<path d={path} />
+				</svg>
+				{name}
+			</button>
+		))
+	}
+</div>
 <style>
-	.theme-toggle {
+	.skies {
+		display: flex;
+		gap: clamp(12px, 1.5vw, 26px);
+		align-items: center;
+		font-size: var(--text-small);
+		color: inherit;
+	}
+	button {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 44px;
-		height: 44px;
-		margin-right: -10px;
-		border: 0;
-		background: transparent;
-		color: var(--fg);
-		transition: color var(--dur-micro);
+		gap: 6px;
+		min-height: 44px;
+		cursor: pointer;
+		font: inherit;
+		color: inherit;
+		position: relative;
 	}
-	.theme-toggle:hover {
-		color: var(--accent);
+	button:hover,
+	button[aria-pressed='true'] {
+		text-decoration: underline;
+		text-underline-offset: 6px;
 	}
-	svg {
-		width: 20px;
-		height: 20px;
+	button[aria-pressed='true'] {
+		text-decoration-thickness: 2px;
+		text-decoration-color: var(--sunlight);
 	}
-	.theme-sun,
-	:global(.dark) .theme-moon {
-		display: none;
+	button[aria-pressed='true'] svg {
+		stroke-width: 2;
+		color: var(--sunlight);
 	}
-	:global(.dark) .theme-sun {
-		display: block;
+	button:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 3px;
+	}
+	@media (max-width: 680px) {
+		.skies {
+			justify-content: center;
+			gap: clamp(20px, 7vw, 48px);
+		}
+		button {
+			min-width: 68px;
+			text-shadow: 0 1px 5px #060e22;
+		}
 	}
 </style>

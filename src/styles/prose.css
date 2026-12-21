@@ -20,7 +20,7 @@
 		margin-block: 0 22px;
 	}
 
-	.prose > p:first-of-type {
+	.post-header:not(:has(.post-deck)) + .post-grid .prose > p:first-of-type {
 		font-size: 1.19em;
 		line-height: 1.5;
 		color: var(--fg);
@@ -58,7 +58,7 @@
 	.prose a {
 		color: var(--fg);
 		text-decoration: underline;
-		text-decoration-color: var(--line);
+		text-decoration-color: color-mix(in srgb, var(--accent) 74%, var(--bg));
 		text-decoration-thickness: 1px;
 		text-underline-offset: 0.2em;
 		background: linear-gradient(var(--accent), var(--accent)) left calc(100% - 0.02em) / 0 1px
@@ -168,7 +168,7 @@
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
 		background: var(--surface-2) !important;
-		font-size: 0.72em;
+		font-size: max(0.875rem, 0.72em);
 		line-height: 1.65;
 	}
 	.prose pre > code {
@@ -198,6 +198,19 @@
 		text-decoration: underline transparent;
 		text-underline-offset: 0.25em;
 		transition: color var(--dur-micro);
+	}
+	@media (max-width: 767px) {
+		.prose pre:has(.copy-button) > code {
+			padding-top: 44px;
+		}
+		.prose pre > code .line {
+			padding-inline: 14px;
+		}
+		.prose .copy-button {
+			top: 0;
+			right: 6px;
+			min-height: 44px;
+		}
 	}
 	.prose .copy-button:hover {
 		color: var(--fg);

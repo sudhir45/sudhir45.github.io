@@ -35,6 +35,7 @@ export default defineConfig({
 		mdx(),
 		sitemap({
 			filter: (page) =>
+				!page.endsWith('.svg') &&
 				!page.endsWith('/search.json') &&
 				!page.includes('/og/') &&
 				!page.includes('/404') &&

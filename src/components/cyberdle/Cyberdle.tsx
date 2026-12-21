@@ -68,12 +68,11 @@ const RESULT_LABEL: Record<Evaluation, string> = {
 	absent: 'not in the word'
 };
 
-// Fixed tile colors so the board reads the same in light and dark — terminal
-// green for a hit, brand amber for a near miss, warm stone for a miss.
+// Keep the legend, tiles, keyboard and shared results in sync.
 const TILE_COLORS: Record<Evaluation, { background: string; color: string }> = {
 	correct: { background: 'var(--game-correct)', color: 'var(--bg)' },
-	present: { background: 'var(--accent)', color: 'var(--bg)' },
-	absent: { background: 'var(--muted)', color: 'var(--bg)' }
+	present: { background: 'var(--game-present)', color: 'var(--bg)' },
+	absent: { background: 'var(--game-absent)', color: 'var(--bg)' }
 };
 
 function evaluateGuess(guess: string, answer: string): Evaluation[] {
@@ -157,9 +156,7 @@ function loadStats(): Stats {
 // A streak survives only while the last result is a win on today's or yesterday's puzzle.
 function normalizeStreak(stats: Stats, puzzleNumber: number): Stats {
 	const alive =
-		stats.lastResult === 'won' &&
-		stats.lastPuzzle !== null &&
-		puzzleNumber - stats.lastPuzzle <= 1;
+		stats.lastResult === 'won' && stats.lastPuzzle !== null && puzzleNumber - stats.lastPuzzle <= 1;
 	return alive || stats.currentStreak === 0 ? stats : { ...stats, currentStreak: 0 };
 }
 
@@ -218,6 +215,14 @@ export default function Cyberdle() {
 	const [announcement, setAnnouncement] = useState('');
 
 	const toastTimer = useRef<number | null>(null);
+	const revealTimer = useRef<number | undefined>(undefined);
+	useEffect(
+		() => () => {
+			window.clearTimeout(revealTimer.current);
+			if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+		},
+		[puzzleNumber]
+	);
 	const resultRef = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		if (!showResult) return;
@@ -258,6 +263,9 @@ export default function Cyberdle() {
 	// Restore today's game + lifetime stats on mount.
 	useEffect(() => {
 		setStats(normalizeStreak(loadStats(), puzzleNumber));
+		setToast(null);
+		setAnnouncement('');
+		setAnimateRow(null);
 		setGuesses([]);
 		setCurrent('');
 		setStatus('playing');
@@ -319,7 +327,7 @@ export default function Cyberdle() {
 				return updated;
 			});
 			const revealMs = isFull() ? WORD_LENGTH * 150 + 400 : 0;
-			window.setTimeout(() => {
+			revealTimer.current = window.setTimeout(() => {
 				setShowResult(true);
 				if (won && isFull()) {
 					confetti({
@@ -328,7 +336,7 @@ export default function Cyberdle() {
 						origin: { y: 0.6 },
 						disableForReducedMotion: true
 					});
-				} else {
+				} else if (!won) {
 					showToast(answer.word);
 				}
 			}, revealMs);
@@ -412,7 +420,7 @@ export default function Cyberdle() {
 		const grid = guesses
 			.map((g) =>
 				evaluateGuess(g, answer.word)
-					.map((e) => (e === 'correct' ? '🟩' : e === 'present' ? '🟨' : '⬛'))
+					.map((e) => (e === 'correct' ? '🟩' : e === 'present' ? '🟦' : '⬛'))
 					.join('')
 			)
 			.join('\n');
@@ -434,9 +442,11 @@ export default function Cyberdle() {
 			    Collapses to a compact header above the board on narrow screens. */}
 			<div className="game-intro">
 				<p className="category">Daily puzzle</p>
-				<h1>Cyberdle</h1>
+				<h1>
+					Cyber<em>dle</em>
+				</h1>
 				<p>Find the five-letter security term in six tries.</p>
-				<div className="meta-mono mt-2 md:mt-3.5">
+				<div className="meta-mono">
 					#{puzzleNumber} · next word in {countdown}
 				</div>
 
@@ -446,12 +456,12 @@ export default function Cyberdle() {
 						Right place
 					</span>
 					<span>
-						<i className="game-mark-present" style={{ background: 'var(--accent)' }} />
+						<i className="game-mark-present" style={{ background: 'var(--game-present)' }} />
 						Wrong place
 					</span>
 					<span>
-						<i style={{ background: 'var(--muted)' }} />
-						Not in the word
+						<i style={{ background: 'var(--game-absent)' }} />
+						Absent
 					</span>
 				</div>
 				<button type="button" onClick={() => setShowResult(true)}>
@@ -462,7 +472,7 @@ export default function Cyberdle() {
 			{/* Game: board + keyboard, vertically centered */}
 			<div className="game-play">
 				{/* Board */}
-				<div className="grid gap-1.5" role="group" tabIndex={0} aria-label="Cyberdle board">
+				<div className="game-board grid" role="group" tabIndex={0} aria-label="Cyberdle board">
 					{rows.map((row, r) => (
 						<div
 							key={r}
@@ -475,7 +485,7 @@ export default function Cyberdle() {
 										: undefined
 							}
 							aria-hidden={!row.evals && !row.isCurrent ? true : undefined}
-							className={`flex gap-1.5 ${shake && row.isCurrent ? 'cd-shake' : ''}`}
+							className={`flex ${shake && row.isCurrent ? 'cd-shake' : ''}`}
 						>
 							{row.letters.map((letter, c) => {
 								const ev = row.evals?.[c];
@@ -484,6 +494,7 @@ export default function Cyberdle() {
 								return (
 									<div
 										key={`${r}-${c}-${letter}-${ev ?? 'na'}`}
+										data-next={row.isCurrent && c === current.length ? '' : undefined}
 										className={`game-tile ${
 											ev
 												? 'border-transparent'
@@ -511,7 +522,7 @@ export default function Cyberdle() {
 				</p>
 
 				{/* Toast */}
-				<div className="relative h-0 w-full" aria-live="polite">
+				<div className="game-message h-0 w-full" aria-live="polite" hidden={showResult}>
 					{toast && (
 						<div className="bg-fg text-bg absolute top-2 left-1/2 z-10 -translate-x-1/2 rounded-md px-4 py-2 text-sm font-medium shadow-lg">
 							{toast}
@@ -556,7 +567,7 @@ export default function Cyberdle() {
 						style={{ background: 'color-mix(in oklab, var(--fg) 32%, transparent)' }}
 						onClick={() => setShowResult(false)}
 					/>
-					<div className="border-line bg-bg animate-fade-up relative w-full max-w-[400px] border p-6">
+					<div className="game-results border-line bg-bg animate-fade-up relative w-full max-w-[400px] border p-4 sm:p-6">
 						<button
 							onClick={() => setShowResult(false)}
 							aria-label="Close result"
@@ -581,8 +592,10 @@ export default function Cyberdle() {
 							</p>
 						)}
 
-						{/* Stats live in the rail on desktop; here on narrow screens */}
-						<div className="border-line mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-4">
+						<p role="status" className="text-accent text-sm">
+							{toast === 'Results copied' || toast === 'Copy failed' ? toast : ''}
+						</p>
+						<div className="border-line mt-3 grid grid-cols-2 gap-x-4 gap-y-1 border-t pt-2 sm:mt-5 sm:gap-y-4 sm:pt-4">
 							<StatBig value={String(stats.played)} label="Played" />
 							<StatBig value={`${winPct}%`} label="Win rate" />
 							<StatBig value={String(stats.currentStreak)} label="Streak" />
@@ -614,12 +627,17 @@ export default function Cyberdle() {
 						</div>
 
 						{status !== 'playing' && (
-							<button
-								onClick={handleShare}
-								className="bg-fg text-bg mt-6 w-full py-2.5 text-sm font-medium transition-opacity hover:opacity-85"
-							>
-								Share result
-							</button>
+							<>
+								<button
+									onClick={handleShare}
+									className="bg-fg text-bg mt-3 w-full py-2.5 text-sm font-medium transition-opacity hover:opacity-85 sm:mt-6"
+								>
+									Share result
+								</button>
+								<a className="daily-link" href="/about/#chess">
+									Try today's chess puzzle <span aria-hidden="true">→</span>
+								</a>
+							</>
 						)}
 					</div>
 				</div>

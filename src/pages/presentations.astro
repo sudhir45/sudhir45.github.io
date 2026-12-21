@@ -8,11 +8,20 @@ const talks = getPresentations();
 
 <Base head={{ title: 'Talks | Sudhir', description: 'Security ideas, shared beyond the blog.' }}>
 	<div class="shell">
-		<PageHeading title="Talks &" tail="appearances" description="Security ideas, shared beyond the blog." />
+		<PageHeading
+			title="Talks"
+			art="mic"
+			description="Slide decks from my cybersecurity talks. Open a talk to read it here."
+		/>
 		<div class="talk-list">
 			{
 				talks.map((talk, index) => (
-					<TalkFeature talk={talk} description headingLevel="h2" loading={index === 0 ? 'eager' : 'lazy'} />
+					<TalkFeature
+						talk={talk}
+						description
+						headingLevel="h2"
+						loading={index === 0 ? 'eager' : 'lazy'}
+					/>
 				))
 			}
 		</div>

@@ -19,12 +19,28 @@
 		letter-spacing: -0.012em;
 	}
 
+	.daily-link {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-height: 44px;
+		color: var(--accent);
+		font: 500 var(--text-ui) var(--font-ui);
+	}
+	.daily-link:is(:hover, :focus-visible) {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.daily-link[hidden] {
+		display: none;
+	}
 	/* Small caps running heads and kickers */
 	.sc {
 		font-family: var(--font-ui);
 		font-size: var(--text-smallcaps);
 		font-weight: 500;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.095em;
 		line-height: 1.4;
 		text-transform: uppercase;
 	}
@@ -136,7 +152,7 @@
 
 	/* Page headings for interior pages */
 	.page-heading {
-		padding-block: clamp(40px, 7vw, 76px) clamp(28px, 4vw, 48px);
+		padding-block: clamp(26px, 3.5vw, 52px) clamp(28px, 4vw, 48px);
 	}
 	.page-heading h1 {
 		font-family: var(--font-display-stack);
@@ -145,15 +161,20 @@
 		line-height: 0.98;
 		letter-spacing: -0.03em;
 	}
+	.page-heading h1 .is-italic,
+	.post-title .is-italic {
+		color: var(--accent);
+	}
 	.page-heading h1 em {
-		font-weight: 320;
+		font-weight: var(--display-italic);
 	}
 	.page-heading .deck {
 		margin-top: 22px;
 		max-width: 40ch;
 		font-family: var(--font-reading);
 		font-size: var(--text-deck);
-		font-style: italic;
+		font-style: normal;
+		text-wrap: pretty;
 		line-height: 1.38;
 		color: var(--body-ink);
 	}
@@ -166,7 +187,7 @@
 	}
 	.page-heading-rule {
 		height: 1px;
-		background: var(--fg);
+		background: var(--line);
 	}
 
 	/* Section label with a rule running to the right edge */
@@ -179,7 +200,7 @@
 		font-family: var(--font-ui);
 		font-size: var(--text-smallcaps);
 		font-weight: 600;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.095em;
 		text-transform: uppercase;
 		white-space: nowrap;
 	}

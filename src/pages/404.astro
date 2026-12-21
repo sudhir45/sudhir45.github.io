@@ -18,14 +18,18 @@ import Base from '@/layouts/Base.astro';
 					<span class="strike" data-draw style="--delay:200ms"></span>
 				</p>
 				<h1 id="missing-title" data-rise style="--delay:400ms">
-					<span class="rise-line"><span>Nothing here.</span></span>
+					<span class="rise-line"><span>Nothing <em>here.</em></span></span>
 				</h1>
 				<p class="missing-deck">
 					The page you're looking for may have moved, or the address isn't quite right.
 				</p>
 				<div class="recovery-links ui">
-					<a href="/" class="text-link is-back"><span class="arrow" aria-hidden="true">←</span> Back home</a>
-					<a href="/posts" class="text-link">Browse the writing <span class="arrow" aria-hidden="true">→</span></a>
+					<a href="/" class="text-link is-back"
+						><span class="arrow" aria-hidden="true">←</span> Back home</a
+					>
+					<a href="/posts" class="text-link"
+						>Browse the writing <span class="arrow" aria-hidden="true">→</span></a
+					>
 					<button
 						type="button"
 						data-search-trigger
@@ -36,56 +40,35 @@ import Base from '@/layouts/Base.astro';
 				</div>
 			</div>
 			<figure class="missing-scene">
-				<div class="missing-stage">
-					<img
-						id="looking-around"
-						src="/images/travolta-confused.gif"
-						width="250"
-						height="250"
-						alt="John Travolta looks around, confused, and finds nothing."
-					/><canvas
-						id="looking-still"
-						width="250"
-						height="250"
-						role="img"
-						aria-label="John Travolta looking around, confused."
-						hidden></canvas>
-				</div>
-				<figcaption class="ui">
-					<span>He can't find it either.</span>
-				</figcaption>
+				<svg
+					viewBox="0 0 300 175"
+					fill="none"
+					stroke="currentColor"
+					stroke-linejoin="round"
+					stroke-linecap="round"
+					stroke-width="2"
+					aria-hidden="true"
+					><circle cx="194" cy="62" r="46" fill="currentColor" opacity=".1" stroke="none"
+					></circle><path
+						d="M30 119h52l16 12h77l12-12h79m-226 13h34m120 4h52m-176 11h141m-98 10h52M82 119l-24-29 80 18 76-18-27 29m-89 12 40-23 37 23M94 97l36-51 41 51m-41-51 8 62m-8-62V22l28 6-28 7M205 43q9-3 15 6 6-11 16-11m-45 23q6-2 11 5 5-8 12-8"
+					></path></svg
+				>
 			</figure>
 		</section>
 	</div>
 	<script>
 		import { onPage } from '@/motion/lifecycle';
-		onPage((signal) => {
+		onPage(() => {
 			const path = document.querySelector<HTMLElement>('[data-missing-path]');
-			if (path) path.textContent = decodeURI(location.pathname);
-			// The GIF plays under full motion; reduced or off shows a still frame instead.
-			const img = document.querySelector<HTMLImageElement>('#looking-around'),
-				canvas = document.querySelector<HTMLCanvasElement>('#looking-still');
-			if (!img || !canvas) return;
-			const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-			const render = () => {
-				if (!img.complete || !img.naturalWidth) return;
-				const still = document.documentElement.dataset.motion !== 'full';
-				canvas.getContext('2d')?.drawImage(img, 0, 0, 250, 250);
-				canvas.hidden = !still;
-				img.hidden = still;
-			};
-			img.addEventListener('load', render, { signal });
-			reduced.addEventListener('change', render, { signal });
-			// Wait a frame so the runtime has applied the new level first.
-			document
-				.querySelector('[data-motion-control]')
-				?.addEventListener('change', () => requestAnimationFrame(render), { signal });
-			render();
+			if (path) path.textContent = location.pathname;
 		});
 	</script>
 </Base>
 
 <style>
+	em {
+		color: var(--accent);
+	}
 	.not-found {
 		align-items: center;
 		row-gap: 48px;
@@ -153,22 +136,10 @@ import Base from '@/layouts/Base.astro';
 		gap: 12px;
 		margin: 0;
 	}
-	.missing-stage img,
-	.missing-stage canvas {
-		display: block;
+	.missing-scene svg {
 		width: 100%;
 		max-width: 320px;
-		height: auto;
-		aspect-ratio: 1;
-		border-bottom: 1px solid var(--line);
-	}
-	figcaption {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px 16px;
-		font-size: var(--text-meta);
-		color: var(--muted);
+		color: var(--accent);
 	}
 	@media (max-width: 1099px) {
 		.missing-copy {
@@ -183,8 +154,7 @@ import Base from '@/layouts/Base.astro';
 		.missing-scene {
 			grid-column: 1 / -1;
 		}
-		.missing-stage img,
-		.missing-stage canvas {
+		.missing-scene svg {
 			max-width: 220px;
 		}
 	}

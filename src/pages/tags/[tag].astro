@@ -29,7 +29,9 @@ const others = (await getAllTopicsWithCounts()).filter((t) => t.slug !== topic.s
 			hue={topic.hue}
 			rule={false}
 		>
-			<a href="/tags" class="text-link is-back back"><span class="arrow" aria-hidden="true">←</span> All topics</a>
+			<a href="/tags" class="text-link is-back back"
+				><span class="arrow" aria-hidden="true">←</span> All topics</a
+			>
 		</PageHeading>
 		{
 			posts.length > 0 ? (
@@ -39,7 +41,7 @@ const others = (await getAllTopicsWithCounts()).filter((t) => t.slug !== topic.s
 			)
 		}
 		<section class="others grid-12" aria-labelledby="other-topics">
-			<h2 id="other-topics">Other topics</h2>
+			<h2 id="other-topics">Other <em>topics</em></h2>
 			<div class="others-list">
 				<TopicSentence topics={others} size="medium" label="Other topics" />
 			</div>
@@ -48,6 +50,12 @@ const others = (await getAllTopicsWithCounts()).filter((t) => t.slug !== topic.s
 </Base>
 
 <style>
+	.others em {
+		color: var(--accent);
+	}
+	.others h2 {
+		font-style: normal;
+	}
 	.back {
 		margin-top: 18px;
 		font-size: var(--text-ui);

@@ -1,7 +1,7 @@
 // Content checks with no dependencies: editorial slugs exist, post topics are canonical,
 // and user-facing source has no em dashes. Run with `npm run check:content`.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 
 const root = process.cwd();
 const problems = [];
@@ -19,7 +19,7 @@ if (topics.length === 0) problems.push('No topics found in src/utils/topics.ts')
 
 // Posts: slugs and frontmatter tags
 const postFiles = walk('src/content/posts', ['.md', '.mdx']);
-const slugs = new Set(postFiles.map((file) => file.split('/').pop().replace(/\.mdx?$/, '')));
+const slugs = new Set(postFiles.map((file) => basename(file).replace(/\.mdx?$/, '')));
 for (const file of postFiles) {
 	const frontmatter = read(file).match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
 	const tags = frontmatter.match(/^tags:\s*\[(.*)\]/m)?.[1];

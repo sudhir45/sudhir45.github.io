@@ -77,11 +77,23 @@ const template = [
 						</span>
 						{descriptions && <span class="row-desc">{post.data.description}</span>}
 						<span class="row-meta">
-							{[topic, has('date') && shortDate(post.data.pubDate), has('minutes') && post.data.minutesRead]
-								.filter(Boolean)
-								.join(' · ')}
+							<span>
+								<span data-row-topic>{topic}</span>
+								{[
+									has('date') && shortDate(post.data.pubDate),
+									has('minutes') && post.data.minutesRead
+								]
+									.filter(Boolean)
+									.map((detail) => (
+										<> · {detail}</>
+									))}
+							</span>
 						</span>
-						{has('topic') && <span class="row-topic">{topic}</span>}
+						{has('topic') && (
+							<span class="row-topic" data-row-topic>
+								{topic}
+							</span>
+						)}
 						{has('minutes') && <span class="row-minutes">{post.data.minutesRead}</span>}
 						<span class="arrow" aria-hidden="true">
 							→
@@ -207,7 +219,7 @@ const template = [
 			gap: 8px;
 			grid-column: 1;
 			grid-row: 1;
-			font-size: var(--text-xs);
+			font-size: var(--text-meta);
 		}
 		.row-title {
 			grid-column: 1;

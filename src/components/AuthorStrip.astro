@@ -1,12 +1,11 @@
 ---
-import { Image } from 'astro:assets';
-import avatar from '@/assets/images/avatar.png';
+import PencilSketch from '@/assets/images/sudhir.svg';
 ---
 
 <section class="author" aria-label="About the author">
-	<Image src={avatar} width={112} height={112} densities={[1, 2]} format="webp" alt="Sudhir" data-iris />
+	<PencilSketch role="img" aria-label="Pencil sketch of Sudhir" />
 	<p class="ui">
-		I'm a Cyber Security Professional. I write about how security decisions play out in practice. <a
+		I'm Sudhir, a security professional based in Mumbai, India. I write about cybersecurity. <a
 			href="/about"
 			class="text-link hit">More about me <span class="arrow" aria-hidden="true">↗</span></a
 		>
@@ -21,12 +20,10 @@ import avatar from '@/assets/images/avatar.png';
 		padding: 36px 0 16px;
 		border-top: 1px solid var(--line);
 	}
-	img {
+	.author > :global(svg) {
 		flex: none;
-		width: 112px;
-		height: 112px;
-		border-radius: 50%;
-		object-fit: cover;
+		width: 70px;
+		height: 70px;
 	}
 	p {
 		max-width: 620px;
@@ -43,9 +40,9 @@ import avatar from '@/assets/images/avatar.png';
 		.author {
 			gap: 18px;
 		}
-		img {
-			width: 80px;
-			height: 80px;
+		.author > :global(svg) {
+			width: 54px;
+			height: 54px;
 		}
 		p {
 			font-size: var(--text-ui-lg);

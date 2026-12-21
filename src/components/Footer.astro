@@ -1,23 +1,10 @@
 ---
-import { Image } from 'astro:assets';
-import blossoms from '@/assets/images/almond-blossom.jpg';
 import { SOCIALS } from '@/utils/AppConfig';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-	<div class="footer-art" aria-hidden="true" data-band>
-		<Image
-			src={blossoms}
-			alt=""
-			widths={[320, 640, 960, 1280, 1920]}
-			sizes="100vw"
-			format="webp"
-			quality={80}
-			loading="lazy"
-			decoding="async"
-		/>
-	</div>
+
 	<div class="shell footer-row ui">
 		<p>© {year} Sudhir · Based in India</p>
 		<nav class="footer-nav" aria-label="Footer">
@@ -54,22 +41,8 @@ const year = new Date().getFullYear();
 	.site-footer {
 		margin-top: clamp(48px, 7vw, 88px);
 	}
-	.footer-art {
-		height: clamp(100px, 12.5vw, 180px);
-		overflow: clip;
-		border-block: 1px solid var(--line);
-	}
-	.footer-art img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: 50% 45%;
-	}
-	:global(.dark) .footer-art img {
-		filter: brightness(0.78) saturate(0.85);
-	}
 	.footer-row {
+		border-top:1px solid var(--line);
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;

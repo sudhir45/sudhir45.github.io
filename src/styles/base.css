@@ -2,6 +2,7 @@
 
 @layer base {
 	html {
+		background: var(--bg);
 		overflow-x: clip;
 		/* Fonts ship limited weight ranges; never fake bold or italic. */
 		font-synthesis: none;

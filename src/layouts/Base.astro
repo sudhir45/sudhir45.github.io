@@ -1,5 +1,6 @@
 ---
 import Footer from '@/components/Footer.astro';
+import Skyline from '@/components/Skyline.astro';
 import Masthead from '@/components/Masthead.astro';
 import { AppConfig, SOCIALS } from '@/utils/AppConfig';
 import '@/styles/global.css';
@@ -25,17 +26,14 @@ export interface Props {
 			tags?: string[];
 		};
 	};
-	/** Compact reading masthead for posts. */
-	masthead?: {
-		variant: 'site' | 'post';
-		runningTitle?: string;
-		minutes?: number;
-	};
+	leadUrl?: string;
+	leadLabel?: string;
 }
 
 const {
 	head: { title, description, image, noindex = false, profile = false, article },
-	masthead = { variant: 'site' }
+	leadUrl,
+	leadLabel
 } = Astro.props as Props;
 
 const authorSameAs = SOCIALS.filter((s) => s.url.startsWith('http')).map((s) => s.url);
@@ -50,8 +48,8 @@ const ogImageUrl = baseOgImage.startsWith('http') ? baseOgImage : `${siteUrl}${b
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-		<!-- Browser bar colour; theme.ts keeps it in step with the page theme. Dark is the default. -->
-		<meta name="theme-color" content="#1f1b17" data-theme-color />
+		<!-- Browser bar colour; theme.ts keeps it in step with the page theme. Dusk is the default. -->
+		<meta name="theme-color" content="#101630" data-theme-color />
 
 		<title>{title}</title>
 		<meta name="description" content={description} />
@@ -111,11 +109,7 @@ const ogImageUrl = baseOgImage.startsWith('http') ? baseOgImage : `${siteUrl}${b
 		<link rel="preload" href={serifDisplay} as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href={serifDisplayItalic} as="font" type="font/woff2" crossorigin />
 		<link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
-		{
-			masthead.variant === 'post' && (
-				<link rel="preload" href={serifText} as="font" type="font/woff2" crossorigin />
-			)
-		}
+		{article && <link rel="preload" href={serifText} as="font" type="font/woff2" crossorigin />}
 
 		<link rel="icon" type="image/svg+xml" href="/assets/img/favicons/favicon.svg?v=20260718" />
 		<link
@@ -163,8 +157,10 @@ const ogImageUrl = baseOgImage.startsWith('http') ? baseOgImage : `${siteUrl}${b
 					saved = localStorage.getItem('theme');
 					motion = localStorage.getItem('motion');
 				} catch {}
-				// Dark is the default; a saved light choice from the toggle wins.
-				root.classList.toggle('dark', saved !== 'light');
+				// Accept the previous light/dark preference on first paint.
+				root.dataset.sky =
+					saved === 'light' || saved === 'dawn' ? 'dawn' : saved === 'night' ? 'night' : 'dusk';
+				root.classList.toggle('dark', root.dataset.sky !== 'dawn');
 				if (!['full', 'reduced', 'off'].includes(motion))
 					motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
 				root.dataset.motion = motion;
@@ -179,6 +175,45 @@ const ogImageUrl = baseOgImage.startsWith('http') ? baseOgImage : `${siteUrl}${b
 			import '@/utils/theme';
 			import '@/motion/runtime';
 		</script>
+		<!-- Astro emits these routes after Vite resolves stylesheet assets. -->
+		<style is:inline>
+			:root {
+				--sky-wide: url('/dusk-wide.svg');
+				--sky-phone: url('/dusk-phone.svg');
+				--sky-strip: url('/dusk-strip.svg');
+				--sky-small: url('/dusk-small.svg');
+			}
+			:root[data-motion='full'] {
+				--sky-wide: url('/dusk-wide.svg#live');
+				--sky-phone: url('/dusk-phone.svg#live');
+				--sky-strip: url('/dusk-strip.svg#live');
+				--sky-small: url('/dusk-small.svg#live');
+			}
+			:root[data-sky='dawn'] {
+				--sky-wide: url('/dawn-wide.svg');
+				--sky-phone: url('/dawn-phone.svg');
+				--sky-strip: url('/dawn-strip.svg');
+				--sky-small: url('/dawn-small.svg');
+			}
+			:root[data-motion='full'][data-sky='dawn'] {
+				--sky-wide: url('/dawn-wide.svg#live');
+				--sky-phone: url('/dawn-phone.svg#live');
+				--sky-strip: url('/dawn-strip.svg#live');
+				--sky-small: url('/dawn-small.svg#live');
+			}
+			:root[data-sky='night'] {
+				--sky-wide: url('/night-wide.svg');
+				--sky-phone: url('/night-phone.svg');
+				--sky-strip: url('/night-strip.svg');
+				--sky-small: url('/night-small.svg');
+			}
+			:root[data-motion='full'][data-sky='night'] {
+				--sky-wide: url('/night-wide.svg#live');
+				--sky-phone: url('/night-phone.svg#live');
+				--sky-strip: url('/night-strip.svg#live');
+				--sky-small: url('/night-small.svg#live');
+			}
+		</style>
 	</head>
 	<body class="bg-bg text-fg flex min-h-screen flex-col antialiased">
 		<a
@@ -187,8 +222,9 @@ const ogImageUrl = baseOgImage.startsWith('http') ? baseOgImage : `${siteUrl}${b
 		>
 			Skip to content
 		</a>
-		<Masthead {...masthead} />
+		<Masthead />
 		<main id="main-content" class="flex-1" tabindex="-1">
+			<Skyline leadUrl={leadUrl} leadLabel={leadLabel} article={!!article} />
 			<slot />
 		</main>
 		<Footer />
